@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مسح الوجبات | امتحنوا كل شيء 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --wine-deep:#35091d; --wine:#5b1735; --gold:#d9ad5c; --paper:#fbf5e9; --ok:#1f7a45; --bad:#b3261e; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 20px 14px 40px;
+    font-family: "Cairo", "Segoe UI", Tahoma, sans-serif; color: var(--paper);
+    background: radial-gradient(ellipse 80% 40% at 50% 0%, var(--wine) 0%, transparent 70%), var(--wine-deep);
+  }
+  .wrap { max-width: 460px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; text-align: center; color: var(--gold); font-size: 24px; }
+  .sub { margin: 0 0 18px; text-align: center; opacity: .8; font-size: 14px; }
+
+  .setup { background: var(--paper); color: #33211a; border-radius: 14px; padding: 18px; }
+  .setup label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .setup input {
+    width: 100%; padding: 12px; font: inherit; font-size: 17px; direction: ltr; text-align: center;
+    border: 1.5px solid #dccaa3; border-radius: 10px; background: #fff;
+  }
+  button {
+    width: 100%; margin-top: 12px; padding: 14px; font: inherit; font-size: 18px; font-weight: 700;
+    color: #fff; background: var(--wine); border: 0; border-radius: 10px; cursor: pointer;
+  }
+  button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+  #scanner { display: none; }
+  .started #scanner { display: block; }
+  .started .setup { display: none; }
+  .frame { position: relative; border-radius: 16px; overflow: hidden; background: #000; aspect-ratio: 1 / 1; border: 3px solid var(--gold); }
+  video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .aim { position: absolute; inset: 18%; border: 3px solid rgba(255,255,255,.75); border-radius: 14px; pointer-events: none; }
+  .hint { margin: 12px 0 0; text-align: center; opacity: .85; }
+
+  #result {
+    display: none; margin-top: 14px; padding: 18px; border-radius: 14px; text-align: center;
+    color: #fff; animation: pop .25s ease;
+  }
+  #result.show { display: block; }
+  #result.ok { background: var(--ok); }
+  #result.bad { background: var(--bad); }
+  #result.wait { background: #6b5a3a; }
+  #result .big { font-size: 26px; font-weight: 700; margin: 0 0 4px; }
+  #result .small { margin: 0; font-size: 16px; opacity: .95; }
+  #result button { background: rgba(255,255,255,.2); margin-top: 14px; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <h1>مسح الوجبات</h1>
+  <p class="sub">امتحنوا كل شيء 2027</p>
+
+  <div class="setup">
+    <label for="pin">رمز المنظّم</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+    <button id="start" type="button">ابدأ المسح</button>
+  </div>
+
+  <div id="scanner">
+    <div class="frame">
+      <video id="v" playsinline muted></video>
+      <div class="aim"></div>
+    </div>
+    <p class="hint">وجّه الكاميرا على الـ QR</p>
+    <div id="result" role="status" aria-live="polite">
+      <p class="big" id="r-big"></p>
+      <p class="small" id="r-small"></p>
+      <button id="next" type="button">التالي</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script>
+(function () {
+  var CONFIG = {
+    webhook: "https://bodacious-headcount-maturing.ngrok-free.dev/webhook/scan",
+    resumeMs: 3000
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var video = $("v");
+  var canvas = document.createElement("canvas");
+  var ctx = canvas.getContext("2d", { willReadFrequently: true });
+  var busy = false, resumeTimer = null;
+
+  try { $("pin").value = localStorage.getItem("staffPin") || ""; } catch (e) {}
+
+  function show(kind, big, small) {
+    var r = $("result");
+    r.className = "show " + kind;
+    $("r-big").textContent = big;
+    $("r-small").textContent = small || "";
+    $("next").style.display = kind === "wait" ? "none" : "block";
+  }
+  function hide() { $("result").className = ""; }
+
+  function resume() {
+    clearTimeout(resumeTimer);
+    hide();
+    busy = false;
+  }
+  $("next").addEventListener("click", resume);
+
+  async function send(text) {
+    busy = true;
+    show("wait", "جاري التحقق...", "");
+    var pin = $("pin").value.trim();
+    try {
+      var res = await fetch(CONFIG.webhook, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
+        body: JSON.stringify({ qr: text, pin: pin })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      var d = await res.json();
+      if (d.ok) {
+        show("ok", "✓ " + d.name, d.meal);
+        if (navigator.vibrate) navigator.vibrate(120);
+      } else {
+        show("bad", "✗ مرفوض", d.message || "");
+        if (navigator.vibrate) navigator.vibrate([200, 80, 200]);
+      }
+    } catch (err) {
+      show("bad", "✗ تعذر الاتصال", "اتأكد من النت وحاول تاني");
+    }
+    resumeTimer = setTimeout(resume, CONFIG.resumeMs);
+  }
+
+  function tick() {
+    if (video.readyState === video.HAVE_ENOUGH_DATA && !busy) {
+      var w = Math.min(video.videoWidth, 640);
+      var h = Math.round(video.videoHeight * (w / video.videoWidth));
+      canvas.width = w; canvas.height = h;
+      ctx.drawImage(video, 0, 0, w, h);
+      var img = ctx.getImageData(0, 0, w, h);
+      var code = window.jsQR && jsQR(img.data, w, h, { inversionAttempts: "dontInvert" });
+      if (code && code.data) send(code.data);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  $("start").addEventListener("click", async function () {
+    var pin = $("pin").value.trim();
+    if (!pin) { $("pin").focus(); return; }
+    try { localStorage.setItem("staffPin", pin); } catch (e) {}
+    try {
+      var stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } }, audio: false
+      });
+      video.srcObject = stream;
+      await video.play();
+      $("app").classList.add("started");
+      requestAnimationFrame(tick);
+    } catch (e) {
+      alert("مقدرناش نفتح الكاميرا. اسمح للمتصفح باستخدام الكاميرا، وافتح الصفحة من رابط https.");
+    }
+  });
+})();
+</script>
+</body>
+</html>

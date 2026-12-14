@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>امتحنوا كل شيء 2027 | التسجيل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --wine-deep: #35091d;
+    --wine: #5b1735;
+    --gold: #d9ad5c;
+    --gold-soft: #f0d9a8;
+    --paper: #fbf5e9;
+    --ink: #33211a;
+    --muted: #7b6a5c;
+    --ok: #2f7d4f;
+    --bad: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 44px 16px 56px;
+    font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, var(--wine) 0%, transparent 70%),
+      var(--wine-deep);
+  }
+  .wrap { max-width: 440px; margin: 0 auto; }
+
+  /* ---------- Header ---------- */
+  header { text-align: center; color: var(--gold-soft); margin-bottom: 30px; }
+  h1 {
+    margin: 0;
+    font-family: "Reem Kufi", "Cairo", serif;
+    font-weight: 700;
+    font-size: clamp(38px, 12vw, 56px);
+    line-height: 1.25;
+    color: var(--gold);
+  }
+  h1 span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(14px);
+    animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  h1 span:nth-child(1) { animation-delay: .1s; }
+  h1 span:nth-child(2) { animation-delay: .35s; }
+  h1 span:nth-child(3) { animation-delay: .6s; }
+  .year {
+    display: block;
+    margin-top: -4px;
+    font-family: "Reem Kufi", sans-serif;
+    font-weight: 700;
+    font-size: clamp(76px, 24vw, 118px);
+    line-height: 1;
+    letter-spacing: 4px;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--gold);
+    opacity: 0;
+    animation: fade 1s .95s forwards;
+  }
+  .verse { margin: 14px 0 0; font-size: 16px; opacity: 0; animation: fade 1s 1.2s forwards; }
+  .verse small { display: block; margin-top: 2px; color: var(--gold); font-size: 13px; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @keyframes fade { to { opacity: 1; } }
+
+  /* ---------- Card ---------- */
+  .card {
+    background: var(--paper);
+    border-radius: 18px;
+    padding: 28px 22px 26px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.35);
+    border-top: 4px solid var(--gold);
+  }
+  .card h2 { margin: 0 0 4px; font-size: 22px; color: var(--wine); }
+  .card p.sub { margin: 0 0 20px; color: var(--muted); font-size: 15px; }
+
+  .field { margin-bottom: 18px; }
+  label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .control { position: relative; }
+  input {
+    width: 100%;
+    padding: 13px 14px;
+    padding-inline-end: 42px;
+    font: inherit;
+    font-size: 17px;
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid #dccaa3;
+    border-radius: 10px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input[type="tel"] { direction: ltr; text-align: right; }
+  input::placeholder { color: #b9aa93; }
+  input:focus-visible { outline: none; border-color: var(--wine); box-shadow: 0 0 0 4px rgba(91,23,53,.15); }
+  .field.ok input { border-color: var(--ok); }
+  .field.bad input { border-color: var(--bad); }
+  .mark {
+    position: absolute; inset-inline-end: 13px; top: 50%;
+    width: 20px; height: 20px; margin-top: -10px;
+    border-radius: 50%; opacity: 0; transform: scale(.5);
+    transition: opacity .2s, transform .2s;
+  }
+  .field.ok .mark { opacity: 1; transform: none; background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .field.bad .mark { opacity: 1; transform: none; background: var(--bad) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6.5 6.5l7 7M13.5 6.5l-7 7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .hint { min-height: 20px; margin-top: 5px; font-size: 13.5px; color: var(--muted); }
+  .field.bad .hint { color: var(--bad); }
+
+  button.primary, a.primary {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 14px;
+    font: inherit; font-size: 18px; font-weight: 700; text-decoration: none;
+    color: #fff; background: var(--wine);
+    border: 0; border-radius: 10px; cursor: pointer;
+    transition: background .2s, transform .1s, opacity .2s;
+  }
+  button.primary:hover:enabled, a.primary:hover { background: #721d41; }
+  button.primary:active:enabled { transform: scale(.985); }
+  button.primary:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary:focus-visible, a.primary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .spin {
+    width: 18px; height: 18px; display: none;
+    border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff;
+    border-radius: 50%; animation: turn .7s linear infinite;
+  }
+  .loading .spin { display: block; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+
+  .alert {
+    display: none; margin-top: 14px; padding: 11px 14px;
+    background: #fdecea; color: var(--bad);
+    border-radius: 10px; font-size: 14.5px;
+  }
+  .alert.show { display: block; }
+  .alert.ok { background: #e8f4ec; color: var(--ok); }
+  button.ghost {
+    width: 100%; margin-top: 10px; padding: 12px;
+    font: inherit; font-size: 16px; color: var(--wine);
+    background: transparent; border: 1.5px solid var(--wine);
+    border-radius: 10px; cursor: pointer;
+  }
+  button.ghost:hover { background: rgba(91,23,53,.07); }
+
+  /* ---------- Success ---------- */
+  #done { display: none; text-align: center; }
+  .done #form { display: none; }
+  .done #done { display: block; }
+  .check { width: 84px; height: 84px; margin: 4px auto 14px; display: block; }
+  .check circle { fill: none; stroke: var(--gold); stroke-width: 4; stroke-dasharray: 227; stroke-dashoffset: 227; animation: draw .7s ease forwards; }
+  .check path { fill: none; stroke: var(--wine); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 50; stroke-dashoffset: 50; animation: draw .5s .55s ease forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  #done h2 { margin-bottom: 6px; }
+  #done p { margin: 0 0 18px; color: var(--muted); }
+  #count { font-weight: 700; color: var(--wine); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1><span>امتحنوا</span> <span>كل</span> <span>شيء</span></h1>
+    <span class="year" aria-label="2027">2027</span>
+    <p class="verse">امتحنوا كل شيء. تمسكوا بالحسن.<small>١ تسالونيكي ٥: ٢١</small></p>
+  </header>
+
+  <main class="card" id="card">
+
+    <div id="form">
+      <h2>سجّل حضورك</h2>
+      <p class="sub">املأ بياناتك وهنوصلك على بوت تليجرام بعد التسجيل.</p>
+
+      <form id="reg" novalidate>
+        <div class="field" id="f-name">
+          <label for="name">الاسم بالكامل</label>
+          <div class="control">
+            <input id="name" name="name" type="text" autocomplete="name" placeholder="اكتب اسمك">
+            <span class="mark"></span>
+          </div>
+          <div class="hint" id="h-name"></div>
+        </div>
+
+        <div class="field" id="f-phone">
+          <label for="phone">رقم الموبايل</label>
+          <div class="control">
+            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01012345678">
+            <span class="mark"></span>
+          </div>
+          <div class="hint" id="h-phone"></div>
+        </div>
+
+        <button class="primary" id="btn" type="submit" disabled>
+          <span class="spin"></span><span id="btn-text">سجّل الآن</span>
+        </button>
+        <div class="alert" id="alert" role="alert"></div>
+        <button class="ghost" id="wipe" type="button" hidden>تصفير الأسماء والأرقام (للتجربة)</button>
+      </form>
+    </div>
+
+    <div id="done" role="status">
+      <svg class="check" viewBox="0 0 84 84" aria-hidden="true">
+        <circle cx="42" cy="42" r="36"/>
+        <path d="M27 43l11 11 20-24"/>
+      </svg>
+      <h2 id="done-title">تم التسجيل</h2>
+      <p>كمّل على بوت تليجرام. هتتحول تلقائياً خلال <span id="count">6</span> ثواني.</p>
+      <a class="primary" id="bot-link" href="#">افتح البوت الآن</a>
+      <button class="ghost" id="again" type="button">تسجيل شخص آخر</button>
+    </div>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  var CONFIG = {
+    webhook: "https://bodacious-headcount-maturing.ngrok-free.dev/webhook/register",
+    bot: "https://t.me/johnelgamal_bot",
+    redirectAfter: 6,
+    timeoutMs: 25000
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var nameEl = $("name"), phoneEl = $("phone"), btn = $("btn");
+  var touched = { name: false, phone: false };
+  var busy = false;
+
+  function toLatinDigits(s) {
+    return s
+      .replace(/[\u0660-\u0669]/g, function (d) { return d.charCodeAt(0) - 0x0660; })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return d.charCodeAt(0) - 0x06F0; });
+  }
+  function cleanPhone(s) { return toLatinDigits(s).replace(/[\s\-().]/g, ""); }
+
+  function checkName() {
+    var v = nameEl.value.trim();
+    if (v.split(/\s+/).filter(Boolean).length < 3) return { ok: false, msg: "اكتب اسمك ثلاثي أو رباعي" };
+    return { ok: true, msg: "" };
+  }
+  function checkPhone() {
+    var v = cleanPhone(phoneEl.value);
+    if (!/^\+?\d{10,15}$/.test(v)) return { ok: false, msg: "اكتب رقم صحيح، مثال: 01012345678" };
+    return { ok: true, msg: "" };
+  }
+
+  function paint(key, res, field, hint) {
+    var empty = (key === "name" ? nameEl : phoneEl).value.trim() === "";
+    field.classList.remove("ok", "bad");
+    hint.textContent = "";
+    if (empty && !touched[key]) return;
+    if (res.ok) { field.classList.add("ok"); }
+    else if (touched[key]) { field.classList.add("bad"); hint.textContent = res.msg; }
+  }
+
+  function refresh() {
+    var n = checkName(), p = checkPhone();
+    paint("name", n, $("f-name"), $("h-name"));
+    paint("phone", p, $("f-phone"), $("h-phone"));
+    btn.disabled = busy || !(n.ok && p.ok);
+    return n.ok && p.ok;
+  }
+
+  nameEl.addEventListener("input", refresh);
+  phoneEl.addEventListener("input", refresh);
+  nameEl.addEventListener("blur", function () { touched.name = true; refresh(); });
+  phoneEl.addEventListener("blur", function () { touched.phone = true; refresh(); });
+
+  function showError(text) {
+    var a = $("alert");
+    a.textContent = text;
+    a.classList.remove("ok");
+    a.classList.add("show");
+  }
+
+  function showNote(text) {
+    var a = $("alert");
+    a.textContent = text;
+    a.classList.add("ok", "show");
+  }
+
+  function safeBotLink(link) {
+    return (typeof link === "string" && /^https:\/\/t\.me\//.test(link)) ? link : CONFIG.bot;
+  }
+
+  // وضع التسجيل اليدوي: افتح الصفحة بإضافة ?admin في آخر الرابط
+  var ADMIN = /[?&]admin\b/.test(location.search);
+  var redirectTimer = null;
+
+  function resetForm() {
+    if (redirectTimer) { clearInterval(redirectTimer); redirectTimer = null; }
+    nameEl.value = "";
+    phoneEl.value = "";
+    touched.name = touched.phone = false;
+    busy = false;
+    btn.classList.remove("loading");
+    $("btn-text").textContent = "سجّل الآن";
+    $("alert").classList.remove("show", "ok");
+    $("card").classList.remove("done");
+    refresh();
+    nameEl.focus();
+  }
+  $("again").addEventListener("click", resetForm);
+
+  // زرار التصفير: بيظهر في وضع ?admin بس
+  if (ADMIN) { $("wipe").hidden = false; }
+  $("wipe").addEventListener("click", async function () {
+    var key = window.prompt("اكتب مفتاح التصفير:");
+    if (!key) return;
+    try {
+      var r = await fetch(CONFIG.webhook, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
+        body: JSON.stringify({ reset: key })
+      });
+      var d = await r.json();
+      if (d.success === false) { showError("المفتاح غير صحيح"); }
+      else { showNote("تم تصفير الأرقام والأسماء المحفوظة ✓"); }
+    } catch (e) {
+      showError("تعذر الاتصال بالسيرفر");
+    }
+  });
+
+  function success(name, link, already) {
+    if (ADMIN) {
+      resetForm();
+      showNote(already
+        ? "الرقم ده مسجل قبل كده (" + name + ")"
+        : "تم تسجيل " + name + " ✓ تقدر تسجل شخص آخر");
+      return;
+    }
+    $("done-title").textContent = "تم تسجيلك يا " + name.split(" ")[0];
+    $("bot-link").href = link;
+    $("card").classList.add("done");
+    var left = CONFIG.redirectAfter;
+    $("count").textContent = left;
+    redirectTimer = setInterval(function () {
+      left--;
+      $("count").textContent = Math.max(left, 0);
+      if (left <= 0) { clearInterval(redirectTimer); window.location.href = link; }
+    }, 1000);
+  }
+
+  $("reg").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (busy) return;
+    touched.name = touched.phone = true;
+    if (!refresh()) return;
+
+    var name = nameEl.value.trim();
+    var phone = cleanPhone(phoneEl.value);
+
+    busy = true;
+    btn.disabled = true;
+    btn.classList.add("loading");
+    $("btn-text").textContent = "جاري التسجيل...";
+    $("alert").classList.remove("show");
+
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, CONFIG.timeoutMs);
+
+    try {
+      var res = await fetch(CONFIG.webhook, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
+        body: JSON.stringify({ name: name, phone: phone }),
+        signal: ctrl.signal
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      var data = {};
+      try { data = await res.json(); } catch (_) {}
+      if (data.success === false) {
+        showError(data.message || "تعذر إتمام التسجيل.");
+        busy = false;
+        btn.classList.remove("loading");
+        $("btn-text").textContent = "سجّل الآن";
+        refresh();
+        return;
+      }
+      success(name, safeBotLink(data.redirect), data.already === true);
+    } catch (err) {
+      showError(err.name === "AbortError"
+        ? "السيرفر اتأخر في الرد. حاول مرة أخرى بعد لحظات."
+        : "تعذر إتمام التسجيل. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.");
+      busy = false;
+      btn.classList.remove("loading");
+      $("btn-text").textContent = "سجّل الآن";
+      refresh();
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+})();
+</script>
+</body>
+</html>
