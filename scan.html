@@ -134,15 +134,33 @@
     resumeTimer = setTimeout(resume, CONFIG.resumeMs);
   }
 
-  function tick() {
-    if (video.readyState === video.HAVE_ENOUGH_DATA && !busy) {
-      var w = Math.min(video.videoWidth, 640);
-      var h = Math.round(video.videoHeight * (w / video.videoWidth));
-      canvas.width = w; canvas.height = h;
-      ctx.drawImage(video, 0, 0, w, h);
-      var img = ctx.getImageData(0, 0, w, h);
-      var code = window.jsQR && jsQR(img.data, w, h, { inversionAttempts: "dontInvert" });
-      if (code && code.data) send(code.data);
+  // قارئ QR الأصلي في المتصفح (أسرع وأدق) لو متاح، وإلا jsQR
+  var detector = null;
+  try {
+    if ("BarcodeDetector" in window) detector = new BarcodeDetector({ formats: ["qr_code"] });
+  } catch (e) {}
+  var lastScan = 0;
+
+  async function tick(ts) {
+    if (!busy && video.readyState === video.HAVE_ENOUGH_DATA && ts - lastScan > 120) {
+      lastScan = ts;
+      var text = null;
+      try {
+        if (detector) {
+          var found = await detector.detect(video);
+          if (found.length) text = found[0].rawValue;
+        }
+        if (!text && window.jsQR) {
+          var w = Math.min(video.videoWidth, 1024);
+          var h = Math.round(video.videoHeight * (w / video.videoWidth));
+          canvas.width = w; canvas.height = h;
+          ctx.drawImage(video, 0, 0, w, h);
+          var img = ctx.getImageData(0, 0, w, h);
+          var code = jsQR(img.data, w, h, { inversionAttempts: "attemptBoth" });
+          if (code && code.data) text = code.data;
+        }
+      } catch (e) {}
+      if (text && !busy) send(text);
     }
     requestAnimationFrame(tick);
   }
@@ -153,11 +171,19 @@
     try { localStorage.setItem("staffPin", pin); } catch (e) {}
     try {
       var stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" } }, audio: false
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        },
+        audio: false
       });
       video.srcObject = stream;
       await video.play();
       $("app").classList.add("started");
+      if (!detector && !window.jsQR) {
+        alert("مكتبة قراءة الـ QR مش متحمّلة. اتأكد من النت وأعد تحميل الصفحة.");
+      }
       requestAnimationFrame(tick);
     } catch (e) {
       alert("مقدرناش نفتح الكاميرا. اسمح للمتصفح باستخدام الكاميرا، وافتح الصفحة من رابط https.");
